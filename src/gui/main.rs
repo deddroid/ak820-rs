@@ -1190,6 +1190,9 @@ impl App {
                 ui.colored_label(WARN, t("● changes not sent", "● modifiche non inviate"));
             }
         });
+        if let Some(w) = ak820::hidfix::warning(&self.keymap.extended_key_remaps()) {
+            ui.colored_label(WARN, w);
+        }
     }
 
     fn load_screen(&mut self, path: PathBuf, crop: Crop) {

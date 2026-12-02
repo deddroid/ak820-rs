@@ -558,6 +558,17 @@ fn combo(s: &str) -> Option<(u8, u8)> {
     (u < 0xE0).then_some((bits, u))
 }
 
+/// Whether a key / shortcut / `multi:` target sends a keyboard usage above `0x65`
+/// (F13-F24), which the wired AK820 Pro does not declare (see [`crate::hidfix`]).
+pub fn targets_extended_key(target: &str) -> bool {
+    let lower = target.trim().to_ascii_lowercase();
+    let keys = lower.strip_prefix("multi:").unwrap_or(&lower);
+    if keys.contains(':') {
+        return false;
+    }
+    keys.split('+').filter_map(usage).any(|u| (0x66..0xE0).contains(&u))
+}
+
 /// Encode a remap target into its 4-byte slot. Macros referenced by `text:` or
 /// `macro:` are appended to `macro_list` (their id is their position there).
 ///
@@ -658,6 +669,18 @@ mod tests {
         assert_eq!(ak820_hw_slot(1), Some(0));
         assert_eq!(ak820_hw_slot(END_POS), Some(123));
         assert_eq!(ak820_pos_from_hw_slot(123), Some(END_POS));
+    }
+
+    #[test]
+    fn extended_targets() {
+        assert!(targets_extended_key("f13"));
+        assert!(targets_extended_key("ctrl+F24"));
+        assert!(targets_extended_key("multi:a+f15"));
+        assert!(!targets_extended_key("f12"));
+        assert!(!targets_extended_key("menu"));
+        assert!(!targets_extended_key("shift"));
+        assert!(!targets_extended_key("text:f13"));
+        assert!(!targets_extended_key("vol+"));
     }
 
     #[test]

@@ -218,6 +218,19 @@ pub struct CompiledKeymap {
 }
 
 impl Keymap {
+    /// Keys (as written, Fn layer prefixed with `fn+`) remapped to F13-F24.
+    pub fn extended_key_remaps(&self) -> Vec<String> {
+        let layer = |map: &BTreeMap<String, String>, prefix: &str| {
+            map.iter()
+                .filter(|(_, t)| keys::targets_extended_key(t))
+                .map(|(k, _)| format!("{prefix}{k}"))
+                .collect::<Vec<_>>()
+        };
+        let mut out = layer(&self.normal, "");
+        out.extend(layer(&self.fn_layer, "fn+"));
+        out
+    }
+
     pub fn compile(&self, named: &BTreeMap<String, MacroDef>) -> Result<CompiledKeymap> {
         let mut list = Vec::new();
         let mut layer = |map: &BTreeMap<String, String>, fn_layer: bool| -> Result<Vec<u8>> {

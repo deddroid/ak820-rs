@@ -7,7 +7,9 @@
 #   icons     -> ~/.local/share/icons/hicolor/*/apps/ak820.png
 # Options:
 #   --udev       also install the udev rule (asks for the sudo password)
-#   --uninstall  remove everything installed by this script
+#   --hid-bpf    install only the HID-BPF fix that lets F13-F24 work on the wired
+#                AK820 Pro on Linux (needs udev-hid-bpf; asks for the sudo password)
+#   --uninstall  remove everything installed by this script (including the HID-BPF fix)
 set -eu
 cd "$(dirname "$0")"
 
@@ -23,7 +25,24 @@ refresh() {
     command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 --noincremental >/dev/null 2>&1 || true
 }
 
+if [ "${1:-}" = "--hid-bpf" ]; then
+    if ! command -v udev-hid-bpf >/dev/null; then
+        echo "udev-hid-bpf is not installed (Arch: pacman -S udev-hid-bpf; see udev/hid-bpf/README.md)." >&2
+        exit 1
+    fi
+    sudo udev-hid-bpf install --force udev/hid-bpf/0010-Ajazz__AK820-Pro.bpf.o
+    sudo udevadm control --reload
+    sudo udevadm trigger --action=add --subsystem-match=hid
+    echo "HID-BPF fix installed. If F13-F24 still do nothing, unplug and replug the keyboard."
+    exit 0
+fi
+
 if [ "${1:-}" = "--uninstall" ]; then
+    if [ -e /etc/udev-hid-bpf/0010-Ajazz__AK820-Pro.bpf.o ]; then
+        sudo rm -f /etc/udev-hid-bpf/0010-Ajazz__AK820-Pro.bpf.o /etc/udev/rules.d/99-hid-bpf-0010-Ajazz__AK820-Pro.rules
+        sudo udevadm control --reload
+        echo "HID-BPF fix removed (unplug and replug the keyboard)."
+    fi
     rm -f "$BIN/ak820" "$BIN/ak820-gui" "$APPS/ak820.desktop"
     for s in $SIZES; do rm -f "$ICONS/${s}x${s}/apps/ak820.png"; done
     rm -f "$ICONS/512x512/apps/ak820.png"

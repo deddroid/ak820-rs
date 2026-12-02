@@ -6,6 +6,7 @@
 
 pub mod actions;
 pub mod device;
+pub mod hidfix;
 pub mod keys;
 pub mod lighting;
 pub mod macros;

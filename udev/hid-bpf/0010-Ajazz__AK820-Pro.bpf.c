@@ -14,9 +14,9 @@
  * KEY_F13-KEY_F24. The report layout does not change.
  *
  * The 2.4G receiver (0c45:fefe) and the Bluetooth connection already
- * declare Usage Maximum (255) and are not affected. The vendor ID belongs to the Microdia/Sonix chip and is
- * shared with other keyboards, so the probe only accepts this exact
- * 65-byte descriptor.
+ * declare Usage Maximum (255) and are not affected. The vendor ID belongs
+ * to the Microdia/Sonix chip and is shared with other keyboards, so the
+ * probe only accepts this exact 65-byte descriptor.
  *
  * Interface 0, end of the descriptor, byte offsets on the right:
  *

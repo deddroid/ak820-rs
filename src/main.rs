@@ -227,7 +227,12 @@ fn save_state(state: &Profile) -> Result<()> {
 }
 
 fn send_keymap(kb: &Keyboard, state: &Profile) -> Result<()> {
-    Ok(actions::send_keymap(kb, state)?)
+    actions::send_keymap(kb, state)?;
+    let remaps = state.keymap.as_ref().map(|k| k.extended_key_remaps()).unwrap_or_default();
+    if let Some(w) = ak820::hidfix::warning(&remaps) {
+        eprintln!("warning: {w}");
+    }
+    Ok(())
 }
 
 fn send_colors(kb: &Keyboard, c: &KeyColors) -> Result<()> {

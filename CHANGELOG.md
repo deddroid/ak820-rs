@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- GUI: an About page, last in the sidebar and in the tray menu, with the version, the GitHub
+  page, a link to report a problem, the license and the credits.
+
 ### Fixed
 - Windows: commands through the 2.4 GHz receiver no longer fail with "the 2.4 GHz receiver did not
   answer". The app now opens the receiver's interface 3 even when Windows lists interface 4 first

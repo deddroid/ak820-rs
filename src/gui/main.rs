@@ -2,6 +2,7 @@
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod about;
 mod autostart;
 mod i18n;
 mod instance;
@@ -156,6 +157,10 @@ fn main() -> eframe::Result {
             let mut a = app.lock().unwrap();
             match cmd {
                 Ok(TrayCmd::Open) => show = true,
+                Ok(TrayCmd::About) => {
+                    a.tab = Tab::About;
+                    show = true;
+                }
                 Ok(TrayCmd::Apply(name)) => a.apply_named(&name),
                 Ok(TrayCmd::Quit) | Err(RecvTimeoutError::Disconnected) => break,
                 Err(RecvTimeoutError::Timeout) => {}
@@ -182,6 +187,7 @@ enum Tab {
     System,
     Profiles,
     Shortcuts,
+    About,
 }
 
 /// `(tab, icon, English, Italian)`; screenshot files are named after the English label.
@@ -194,6 +200,7 @@ const TABS: &[(Tab, &str, &str, &str)] = &[
     (Tab::System, "⚙", "System", "Sistema"),
     (Tab::Profiles, "📁", "Profiles", "Profili"),
     (Tab::Shortcuts, "⚡", "Shortcuts", "Scorciatoie"),
+    (Tab::About, "ℹ", "About", "Informazioni"),
 ];
 
 fn mode_label(m: Mode) -> &'static str {
@@ -2140,7 +2147,10 @@ impl eframe::App for App {
     fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         while let Ok(cmd) = self.tray_rx.try_recv() {
             match cmd {
-                TrayCmd::Open => {
+                TrayCmd::Open | TrayCmd::About => {
+                    if matches!(cmd, TrayCmd::About) {
+                        self.tab = Tab::About;
+                    }
                     ctx.send_viewport_cmd(egui::ViewportCommand::Minimized(false));
                     ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
                 }
@@ -2169,6 +2179,7 @@ impl eframe::App for App {
                     Tab::System => self.tab_system(ui),
                     Tab::Profiles => self.tab_profiles(ui),
                     Tab::Shortcuts => self.tab_shortcuts(ui),
+                    Tab::About => self.tab_about(ui),
                 }
                 ui.add_space(16.0);
             });

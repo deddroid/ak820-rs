@@ -238,6 +238,9 @@ vuole costruirci sopra una GUI o un demone. Il protocollo è documentato in
 
 ## Crediti
 
+Progetto non affiliato né approvato da AJAZZ. AJAZZ e AK820 sono marchi dei rispettivi
+proprietari.
+
 Codice scritto da [Claude](https://claude.com/claude-code) (Anthropic) insieme a
 [deddroid](https://github.com/deddroid), che lo ha testato sulla tastiera. Supporto alla AK820
 (non Pro) di [koloved](https://github.com/koloved).

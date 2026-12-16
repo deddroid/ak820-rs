@@ -10,6 +10,8 @@ use crate::i18n::t;
 
 pub enum TrayCmd {
     Open,
+    /// Open the window on the About page.
+    About,
     Apply(String),
     Quit,
 }
@@ -102,6 +104,13 @@ mod imp {
                 SubMenu { label: t("Profiles", "Profili").into(), submenu: profiles, ..Default::default() }.into(),
                 MenuItem::Separator,
                 StandardItem {
+                    label: t("About", "Informazioni").into(),
+                    icon_name: "help-about".into(),
+                    activate: Box::new(|this: &mut Self| send(&this.tx, &this.wake, TrayCmd::About)),
+                    ..Default::default()
+                }
+                .into(),
+                StandardItem {
                     label: t("Quit", "Esci").into(),
                     icon_name: "application-exit".into(),
                     activate: Box::new(|this: &mut Self| send(&this.tx, &this.wake, TrayCmd::Quit)),
@@ -152,6 +161,7 @@ mod imp {
     #[derive(Default)]
     struct Ids {
         open: Option<MenuId>,
+        about: Option<MenuId>,
         quit: Option<MenuId>,
         profiles: Vec<(MenuId, String)>,
     }
@@ -169,13 +179,16 @@ mod imp {
             ids.profiles.push((item.id().clone(), name.clone()));
             let _ = sub.append(&item);
         }
+        let about = MenuItem::new(t("About", "Informazioni"), true, None);
         let quit = MenuItem::new(t("Quit", "Esci"), true, None);
         let _ = menu.append(&open);
         let _ = menu.append(&PredefinedMenuItem::separator());
         let _ = menu.append(&sub);
         let _ = menu.append(&PredefinedMenuItem::separator());
+        let _ = menu.append(&about);
         let _ = menu.append(&quit);
         ids.open = Some(open.id().clone());
+        ids.about = Some(about.id().clone());
         ids.quit = Some(quit.id().clone());
         (menu, ids)
     }
@@ -220,6 +233,8 @@ mod imp {
                 let ids = menu_ids.lock().unwrap();
                 let cmd = if ids.open.as_ref() == Some(&e.id) {
                     Some(TrayCmd::Open)
+                } else if ids.about.as_ref() == Some(&e.id) {
+                    Some(TrayCmd::About)
                 } else if ids.quit.as_ref() == Some(&e.id) {
                     Some(TrayCmd::Quit)
                 } else {

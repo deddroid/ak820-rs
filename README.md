@@ -233,6 +233,9 @@ anyone building another GUI or a daemon on top of it. The protocol is documented
 
 ## Credits
 
+This project is not affiliated with or endorsed by AJAZZ. AJAZZ and AK820 are trademarks of their
+respective owners.
+
 Code written by [Claude](https://claude.com/claude-code) (Anthropic) together with
 [deddroid](https://github.com/deddroid), who tested it on the keyboard. AK820 (non-Pro) support by
 [koloved](https://github.com/koloved).

@@ -6,6 +6,7 @@ edition = "2021"
 rust-version = "1.89"
 description = "Cross-platform (Linux/Windows) configuration tool for the AJAZZ AK820 Pro and AK820 keyboards: lighting, per-key colors, key remapping, macros, TFT screen and clock"
 license = "MIT"
+repository = "https://github.com/deddroid/ak820-rs"
 readme = "README.md"
 build = "build.rs"
 
